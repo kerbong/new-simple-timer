@@ -665,10 +665,11 @@
     <div class="container">
       <div class="header">
         <h1 class="app-title" id="appTitle">
-          심플타이머 ✨
+          <span id="appTitleText">심플타이머 ✨</span>
+
           <button
             id="windowResizeBtn1"
-            title="창 크기 설정 (500x700)"
+            title="컴팩트한 심플 모드로 열기 (500x700)"
             style="
               padding: 0.5rem 0.8rem;
               background: #667eea;
@@ -681,11 +682,11 @@
               margin-left: 0.5rem;
             "
           >
-            📐 500x700
+            📱 심플모드
           </button>
           <button
             id="windowResizeBtn2"
-            title="창 크기 설정 (900x800)"
+            title="넓은 화면의 와이드 모드로 열기 (900x800)"
             style="
               padding: 0.5rem 0.8rem;
               background: #667eea;
@@ -698,7 +699,7 @@
               margin-left: 0.3rem;
             "
           >
-            📐 900x800
+            🖥️ 와이드모드
           </button>
         </h1>
       </div>
@@ -767,8 +768,9 @@
                 id="bellIcon"
               >
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg
-              ><span
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span
                 >알림<br />
                 설정</span
               >
@@ -1076,7 +1078,7 @@
     </div>
     <script>
       const defaultConfig = {
-        app_title: "타이머",
+        app_title: "심플타이머 ✨",
         timer_label: "타이머",
         stopwatch_label: "스톱워치",
       };
@@ -1123,7 +1125,7 @@
       let isWarningShowing = false;
 
       function updateUI() {
-        document.getElementById("appTitle").textContent =
+        document.getElementById("appTitleText").textContent =
           config.app_title || defaultConfig.app_title;
         document.getElementById("timerTab").textContent =
           config.timer_label || defaultConfig.timer_label;
@@ -1221,17 +1223,8 @@
       const windowResizeBtn1 = document.getElementById("windowResizeBtn1");
       if (windowResizeBtn1) {
         windowResizeBtn1.addEventListener("click", () => {
-          const width = 500;
-          const height = 700;
-
-          if (typeof window.ipcRenderer !== "undefined") {
-            window.ipcRenderer.invoke("resize-window", width, height);
-          } else {
-            const left = (screen.width - width) / 2;
-            const top = (screen.height - height) / 2;
-            window.resizeTo(width, height);
-            window.moveTo(left, top);
-          }
+          // 현재 주소를 500x700 크기의 새 팝업으로 엽니다.
+          window.open(window.location.href, "_blank", "width=500,height=700");
         });
       }
 
@@ -1239,17 +1232,8 @@
       const windowResizeBtn2 = document.getElementById("windowResizeBtn2");
       if (windowResizeBtn2) {
         windowResizeBtn2.addEventListener("click", () => {
-          const width = 900;
-          const height = 800;
-
-          if (typeof window.ipcRenderer !== "undefined") {
-            window.ipcRenderer.invoke("resize-window", width, height);
-          } else {
-            const left = (screen.width - width) / 2;
-            const top = (screen.height - height) / 2;
-            window.resizeTo(width, height);
-            window.moveTo(left, top);
-          }
+          // 현재 주소를 900x800 크기의 새 팝업으로 엽니다.
+          window.open(window.location.href, "_blank", "width=900,height=800");
         });
       }
 
