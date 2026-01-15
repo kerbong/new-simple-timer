@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start C:UserskerboCodingnew-simple-timerindex.html)",
+      "Bash(start index.html)"
+    ]
+  }
+}
