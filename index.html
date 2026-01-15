@@ -667,20 +667,38 @@
         <h1 class="app-title" id="appTitle">
           심플타이머 ✨
           <button
-            id="windowResizeBtn"
-            title="창 크기 설정 (1280x720)"
+            id="windowResizeBtn1"
+            title="창 크기 설정 (500x700)"
             style="
-              padding: 0.5rem 1rem;
+              padding: 0.5rem 0.8rem;
               background: #667eea;
               color: white;
               border: none;
               border-radius: 8px;
               cursor: pointer;
               font-weight: 600;
-              font-size: 0.9rem;
+              font-size: 0.85rem;
+              margin-left: 0.5rem;
             "
           >
-            📐 창 크기
+            📐 500x700
+          </button>
+          <button
+            id="windowResizeBtn2"
+            title="창 크기 설정 (900x800)"
+            style="
+              padding: 0.5rem 0.8rem;
+              background: #667eea;
+              color: white;
+              border: none;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 600;
+              font-size: 0.85rem;
+              margin-left: 0.3rem;
+            "
+          >
+            📐 900x800
           </button>
         </h1>
       </div>
@@ -1199,19 +1217,34 @@
         progressCircle.style.strokeDashoffset = offset;
       }
 
-      // 창 크기 설정 버튼
-      const windowResizeBtn = document.getElementById("windowResizeBtn");
-      if (windowResizeBtn) {
-        windowResizeBtn.addEventListener("click", () => {
-          // 전자칠판/스크린 비율에 맞는 크기 설정
-          const width = 1280; // 너비
-          const height = 720; // 높이
+      // 창 크기 설정 버튼 1 (500x700)
+      const windowResizeBtn1 = document.getElementById("windowResizeBtn1");
+      if (windowResizeBtn1) {
+        windowResizeBtn1.addEventListener("click", () => {
+          const width = 500;
+          const height = 700;
 
-          // Electron 앱인 경우
           if (typeof window.ipcRenderer !== "undefined") {
             window.ipcRenderer.invoke("resize-window", width, height);
           } else {
-            // 웹 브라우저인 경우 (데스크톱 앱이 아닐 때)
+            const left = (screen.width - width) / 2;
+            const top = (screen.height - height) / 2;
+            window.resizeTo(width, height);
+            window.moveTo(left, top);
+          }
+        });
+      }
+
+      // 창 크기 설정 버튼 2 (900x800)
+      const windowResizeBtn2 = document.getElementById("windowResizeBtn2");
+      if (windowResizeBtn2) {
+        windowResizeBtn2.addEventListener("click", () => {
+          const width = 900;
+          const height = 800;
+
+          if (typeof window.ipcRenderer !== "undefined") {
+            window.ipcRenderer.invoke("resize-window", width, height);
+          } else {
             const left = (screen.width - width) / 2;
             const top = (screen.height - height) / 2;
             window.resizeTo(width, height);
