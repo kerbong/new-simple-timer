@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Multi Timer</title>
+    <title>심플타이머 ✨</title>
     <style>
       html,
       body {
@@ -132,8 +132,8 @@
       }
 
       .timer-main-area .timer-circle-container {
-        width: min(45vh, 45vw, 400px);
-        max-width: 400px;
+        width: min(70vh, 70vw);
+        max-width: none;
         margin: 0;
       }
 
@@ -233,9 +233,8 @@
       }
 
       .center-btn:hover {
-        background: #667eea;
-        color: white;
-        transform: scale(1.1);
+        color: #ff3131;
+        transform: scale(1.2);
       }
 
       @media (max-width: 650px) {
@@ -422,7 +421,7 @@
       }
 
       .timer-main-area .timer-display {
-        font-size: clamp(4rem, 14vh, 9rem);
+        font-size: clamp(5rem, 22vh, 20rem);
       }
 
       .time-input-container {
@@ -665,7 +664,25 @@
 
     <div class="container">
       <div class="header">
-        <h1 class="app-title" id="appTitle">타이머</h1>
+        <h1 class="app-title" id="appTitle">
+          심플타이머 ✨
+          <button
+            id="windowResizeBtn"
+            title="창 크기 설정 (1280x720)"
+            style="
+              padding: 0.5rem 1rem;
+              background: #667eea;
+              color: white;
+              border: none;
+              border-radius: 8px;
+              cursor: pointer;
+              font-weight: 600;
+              font-size: 0.9rem;
+            "
+          >
+            📐 창 크기
+          </button>
+        </h1>
       </div>
       <div class="mode-tabs">
         <button class="mode-tab active" data-mode="timer" id="timerTab">
@@ -783,7 +800,8 @@
               title="남은 시간"
               style="border-color: #4caf50; color: #4caf50; animation: none"
             >
-              ⏱️ 남은<br />시간
+              <span style="font-size: 1.5rem">⏱️</span>
+              <span>남은<br />시간</span>
             </button>
           </div>
           <div class="timer-circle-container" style="margin: 0">
@@ -1181,6 +1199,27 @@
         progressCircle.style.strokeDashoffset = offset;
       }
 
+      // 창 크기 설정 버튼
+      const windowResizeBtn = document.getElementById("windowResizeBtn");
+      if (windowResizeBtn) {
+        windowResizeBtn.addEventListener("click", () => {
+          // 전자칠판/스크린 비율에 맞는 크기 설정
+          const width = 1280; // 너비
+          const height = 720; // 높이
+
+          // Electron 앱인 경우
+          if (typeof window.ipcRenderer !== "undefined") {
+            window.ipcRenderer.invoke("resize-window", width, height);
+          } else {
+            // 웹 브라우저인 경우 (데스크톱 앱이 아닐 때)
+            const left = (screen.width - width) / 2;
+            const top = (screen.height - height) / 2;
+            window.resizeTo(width, height);
+            window.moveTo(left, top);
+          }
+        });
+      }
+
       function playBeep(frequency, duration) {
         const context = new (window.AudioContext ||
           window.webkitAudioContext)();
@@ -1407,15 +1446,18 @@
           const remainingMinutes = Math.floor(timerSeconds / 60);
           const remainingSeconds = timerSeconds % 60;
 
-          let announcement = "";
+          let announcement = "현재 남은 시간은 ";
           if (remainingMinutes > 0) {
             announcement += `${remainingMinutes}분 `;
           }
           if (remainingSeconds > 0) {
             announcement += `${remainingSeconds}초 `;
           }
-          announcement += "남았습니다";
+          announcement += "입니다.";
 
+          speakText(announcement);
+        } else {
+          let announcement = "타이머가 작동 중일 때 남은 시간을 알려드립니다.";
           speakText(announcement);
         }
       });
