@@ -16,7 +16,7 @@
 
       body {
         font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: white;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -27,15 +27,17 @@
       }
 
       .container {
-        width: 95%;
-        max-width: 700px;
-        max-height: 95%;
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
         padding: 2rem;
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 20px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        margin: 0rem auto;
+        background: white;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
         overflow-y: auto;
+        display: flex;
+        flex-direction: column;
       }
 
       .header {
@@ -111,6 +113,173 @@
         max-width: 450px;
         margin: 0 auto 4rem;
         aspect-ratio: 1;
+        flex-shrink: 0;
+      }
+
+      #timerMode {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .timer-main-area {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .timer-main-area .timer-circle-container {
+        width: min(45vh, 45vw, 400px);
+        max-width: 400px;
+        margin: 0;
+      }
+
+      .hamburger-menu {
+        display: none;
+        position: fixed;
+        top: 1rem;
+        z-index: 100;
+        background: white;
+        border: 2px solid #667eea;
+        border-radius: 10px;
+        padding: 0.5rem;
+        cursor: pointer;
+        font-size: 1.5rem;
+      }
+
+      .hamburger-left {
+        left: 1rem;
+      }
+
+      .hamburger-right {
+        right: 1rem;
+      }
+
+      .side-panel {
+        position: fixed;
+        top: 0;
+        height: 100%;
+        background: white;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        z-index: 200;
+        padding: 1rem;
+        padding-top: 4rem;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        overflow-y: auto;
+      }
+
+      .side-panel.left {
+        left: 0;
+        width: 180px;
+      }
+
+      .side-panel.right {
+        right: 0;
+        width: 150px;
+        transform: translateX(100%);
+      }
+
+      .side-panel.open {
+        transform: translateX(0);
+      }
+
+      .side-panel-close {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #666;
+      }
+
+      .side-panel-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 150;
+      }
+
+      .side-panel-overlay.open {
+        display: block;
+      }
+
+      .center-btn {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 32px;
+        height: 32px;
+        background: white;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: all 0.2s ease;
+        color: #ff6b6b;
+      }
+
+      .center-btn:hover {
+        background: #667eea;
+        color: white;
+        transform: scale(1.1);
+      }
+
+      @media (max-width: 650px) {
+        .hamburger-menu {
+          display: block;
+        }
+
+        .timer-main-area .notification-buttons,
+        .timer-main-area .preset-buttons {
+          display: none;
+        }
+
+        .timer-main-area {
+          gap: 0;
+        }
+
+        .timer-main-area .timer-circle-container {
+          width: min(80vw, 80vh);
+          max-width: none;
+        }
+
+        .timer-main-area .timer-display {
+          font-size: min(22vw, 22vh);
+        }
+
+        .container {
+          padding: 1rem;
+        }
+
+        .header {
+          margin-bottom: 0.5rem;
+        }
+
+        .mode-tabs {
+          margin-bottom: 0.5rem;
+        }
+
+        .task-input-container {
+          margin-bottom: 0.5rem;
+        }
+      }
+
+      .timer-bottom-section {
+        flex-shrink: 0;
       }
 
       .preset-buttons {
@@ -247,16 +416,20 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        font-size: 10rem;
+        font-size: clamp(3rem, 15vw, 10rem);
         font-weight: bold;
         color: #333;
+      }
+
+      .timer-main-area .timer-display {
+        font-size: clamp(4rem, 14vh, 9rem);
       }
 
       .time-input-container {
         display: flex;
         gap: 0.5rem;
         justify-content: center;
-        margin-bottom: 3rem;
+        margin-bottom: 0.8rem;
       }
 
       .time-input {
@@ -264,7 +437,7 @@
         padding: 0.5rem;
         border: 2px solid #e0e0e0;
         border-radius: 8px;
-        font-size: 1.2rem;
+        font-size: 1.5rem;
         text-align: center;
       }
 
@@ -451,6 +624,45 @@
     </style>
   </head>
   <body>
+    <!-- 햄버거 메뉴 버튼 -->
+    <button
+      class="hamburger-menu hamburger-left"
+      id="hamburgerLeft"
+      title="설정 메뉴"
+    >
+      ⚙️
+    </button>
+    <button
+      class="hamburger-menu hamburger-right"
+      id="hamburgerRight"
+      title="시간 프리셋"
+    >
+      ⏱️
+    </button>
+
+    <!-- 사이드 패널 오버레이 -->
+    <div class="side-panel-overlay" id="sidePanelOverlay"></div>
+
+    <!-- 왼쪽 사이드 패널 (알림/소음/체크리스트 버튼) -->
+    <div class="side-panel left" id="leftPanel">
+      <button class="side-panel-close" id="closeLeftPanel">×</button>
+      <div
+        id="mobileNotificationButtons"
+        class="notification-buttons"
+        style="display: flex"
+      ></div>
+    </div>
+
+    <!-- 오른쪽 사이드 패널 (프리셋 버튼) -->
+    <div class="side-panel right" id="rightPanel">
+      <button class="side-panel-close" id="closeRightPanel">×</button>
+      <div
+        id="mobilePresetButtons"
+        class="preset-buttons"
+        style="display: flex"
+      ></div>
+    </div>
+
     <div class="container">
       <div class="header">
         <h1 class="app-title" id="appTitle">타이머</h1>
@@ -473,36 +685,37 @@
       </div>
       <div class="task-display" id="taskDisplay"></div>
       <div id="timerMode">
-        <div class="time-input-container">
-          <input
-            type="number"
-            class="time-input"
-            id="minutesInput"
-            min="0"
-            max="99"
-            value="05"
-            placeholder="분"
-          />
-          <span style="font-size: 1.5rem; align-self: center">:</span>
-          <input
-            type="number"
-            class="time-input"
-            id="secondsInput"
-            min="0"
-            max="59"
-            value="00"
-            placeholder="초"
-          />
-        </div>
         <div
+          id="checklistSection"
           style="
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 2rem;
+            display: none;
+            margin-bottom: 1rem;
+            padding: 1.5rem;
+            background: #f9f9f9;
+            border-radius: 15px;
           "
         >
+          <h3
+            style="
+              font-size: 1.2rem;
+              font-weight: 600;
+              color: #667eea;
+              margin-bottom: 1rem;
+              text-align: center;
+            "
+          >
+            준비물 체크리스트
+          </h3>
+          <div
+            id="checklistContainer"
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              gap: 0.8rem;
+            "
+          ></div>
+        </div>
+        <div class="timer-main-area">
           <div class="notification-buttons">
             <button
               class="btn-notification"
@@ -564,9 +777,13 @@
             <button class="btn-alert" id="alertBtn" title="주의 경고">
               ⚠️ 경고
             </button>
-            <button class="btn-alert" id="remainingTimeBtn" title="남은 시간"
-              style="border-color: #4CAF50; color: #4CAF50; animation: none;">
-              ⏱️ 남은<br/>시간
+            <button
+              class="btn-alert"
+              id="remainingTimeBtn"
+              title="남은 시간"
+              style="border-color: #4caf50; color: #4caf50; animation: none"
+            >
+              ⏱️ 남은<br />시간
             </button>
           </div>
           <div class="timer-circle-container" style="margin: 0">
@@ -594,6 +811,13 @@
               />
             </svg>
             <div class="timer-display" id="timerDisplay">05:00</div>
+            <button
+              class="center-btn"
+              id="centerBtn"
+              title="타이머 중앙으로 이동"
+            >
+              ⊕
+            </button>
           </div>
           <div class="preset-buttons">
             <button class="btn-preset" data-minutes="1">1분</button>
@@ -605,20 +829,47 @@
             <button class="btn-preset" data-minutes="30">30분</button>
           </div>
         </div>
-        <div class="controls" style="margin-bottom: 0.8rem">
-          <button class="btn btn-secondary" id="addMinuteBtn">+1분</button>
-          <button class="btn btn-secondary" id="subtractMinuteBtn">-1분</button>
-          <button class="btn btn-secondary" id="addTenSecondsBtn">+10초</button>
-          <button class="btn btn-secondary" id="subtractTenSecondsBtn">
-            -10초
-          </button>
-        </div>
-        <div class="controls">
-          <button class="btn btn-primary" id="startBtn">시작</button>
-          <button class="btn btn-secondary" id="pauseBtn" disabled>
-            일시정지
-          </button>
-          <button class="btn btn-danger" id="resetBtn">초기화</button>
+        <div class="timer-bottom-section">
+          <div class="time-input-container">
+            <input
+              type="number"
+              class="time-input"
+              id="minutesInput"
+              min="0"
+              max="99"
+              value="05"
+              placeholder="분"
+            />
+            <span style="font-size: 1.5rem; align-self: center">:</span>
+            <input
+              type="number"
+              class="time-input"
+              id="secondsInput"
+              min="0"
+              max="59"
+              value="00"
+              placeholder="초"
+            />
+          </div>
+          <div class="controls" style="margin-bottom: 0.8rem">
+            <button class="btn btn-secondary" id="addMinuteBtn">+1분</button>
+            <button class="btn btn-secondary" id="subtractMinuteBtn">
+              -1분
+            </button>
+            <button class="btn btn-secondary" id="addTenSecondsBtn">
+              +10초
+            </button>
+            <button class="btn btn-secondary" id="subtractTenSecondsBtn">
+              -10초
+            </button>
+          </div>
+          <div class="controls">
+            <button class="btn btn-primary" id="startBtn">시작</button>
+            <button class="btn btn-secondary" id="pauseBtn" disabled>
+              일시정지
+            </button>
+            <button class="btn btn-danger" id="resetBtn">초기화</button>
+          </div>
         </div>
         <div
           id="noiseSection"
@@ -657,38 +908,52 @@
                 측정 중지
               </button>
             </div>
-            <div class="noise-status normal" id="noiseStatus">정상 수준</div>
-          </div>
-        </div>
-        <div
-          id="checklistSection"
-          style="
-            display: none;
-            margin-top: 2rem;
-            padding: 1.5rem;
-            background: #f9f9f9;
-            border-radius: 15px;
-          "
-        >
-          <h3
-            style="
-              font-size: 1.2rem;
-              font-weight: 600;
-              color: #667eea;
-              margin-bottom: 1rem;
-              text-align: center;
-            "
-          >
-            준비물 체크리스트
-          </h3>
-          <div
-            id="checklistContainer"
-            style="
-              display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-              gap: 0.8rem;
-            "
-          >
+            <div
+              id="noiseAlertCounter"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+                margin-top: 1rem;
+                font-size: 1.2rem;
+                font-weight: 600;
+                color: #667eea;
+              "
+            >
+              <span style="font-size: 1.5rem">🔔</span>
+              <span>기준 초과: </span>
+              <span id="alertCount" style="color: #ff6b6b">0</span>
+              <span>회</span>
+            </div>
+            <div
+              id="noiseWarningOverlay"
+              style="
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(255, 0, 0, 0.3);
+                z-index: 9999;
+                pointer-events: none;
+              "
+            >
+              <div
+                style="
+                  position: absolute;
+                  top: 50%;
+                  left: 50%;
+                  transform: translate(-50%, -50%);
+                  font-size: 5rem;
+                  color: white;
+                  text-shadow: 0 0 20px red;
+                "
+              >
+                ⚠️ 소음 주의!
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -792,7 +1057,7 @@
         "운동화 준비",
         "물통 챙기기",
         "1분 전 자리에 앉기",
-        "자리주변 정리/청소하기"
+        "자리주변 정리/청소하기",
       ];
 
       let selectedChecklistItems = [];
@@ -817,6 +1082,9 @@
       let javascriptNode = null;
       let isNoiseMeasuring = false;
       let micStream = null;
+      let noiseAlertCount = 0;
+      let noiseHistory = [];
+      let isWarningShowing = false;
 
       function updateUI() {
         document.getElementById("appTitle").textContent =
@@ -1285,11 +1553,58 @@
 
       const noiseLevel = document.getElementById("noiseLevel");
       const noiseBar = document.getElementById("noiseBar");
-      const noiseStatus = document.getElementById("noiseStatus");
       const thresholdInput = document.getElementById("thresholdInput");
       const startNoiseBtn = document.getElementById("startNoiseBtn");
       const noisePauseBtn = document.getElementById("noisePauseBtn");
       const stopNoiseBtn = document.getElementById("stopNoiseBtn");
+      const alertCountEl = document.getElementById("alertCount");
+      const noiseWarningOverlay = document.getElementById(
+        "noiseWarningOverlay"
+      );
+
+      function playAlertBeep() {
+        const context = new (window.AudioContext ||
+          window.webkitAudioContext)();
+        const oscillator = context.createOscillator();
+        const gainNode = context.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(context.destination);
+
+        oscillator.frequency.value = 880;
+        oscillator.type = "sine";
+
+        gainNode.gain.setValueAtTime(0.5, context.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(
+          0.01,
+          context.currentTime + 0.3
+        );
+
+        oscillator.start(context.currentTime);
+        oscillator.stop(context.currentTime + 0.3);
+      }
+
+      function showNoiseWarning() {
+        if (isWarningShowing) return;
+        isWarningShowing = true;
+
+        noiseAlertCount++;
+        alertCountEl.textContent = noiseAlertCount;
+
+        playAlertBeep();
+        noiseWarningOverlay.style.display = "block";
+
+        setTimeout(() => {
+          noiseWarningOverlay.style.display = "none";
+          isWarningShowing = false;
+        }, 3000);
+      }
+
+      function getAverageDb() {
+        if (noiseHistory.length === 0) return 0;
+        const sum = noiseHistory.reduce((a, b) => a + b, 0);
+        return sum / noiseHistory.length;
+      }
 
       async function startNoiseMeasurement() {
         try {
@@ -1325,6 +1640,9 @@
           startNoiseBtn.disabled = true;
           noisePauseBtn.disabled = false;
           stopNoiseBtn.disabled = false;
+          noiseHistory = [];
+
+          let lastMeasureTime = Date.now();
 
           // 실시간 측정 루프
           function measureNoise() {
@@ -1343,20 +1661,21 @@
             const db = Math.round((average / 255) * 120);
             const displayDb = Math.min(Math.max(db, 0), 120);
 
-            noiseLevel.textContent = `${displayDb} dB`;
-            noiseBar.style.width = `${(displayDb / 120) * 100}%`;
+            // 2초간의 기록 유지 (약 120개, 60fps 기준)
+            noiseHistory.push(displayDb);
+            if (noiseHistory.length > 120) {
+              noiseHistory.shift();
+            }
+
+            const avgDb = Math.round(getAverageDb());
+            noiseLevel.textContent = `${avgDb} dB`;
+            noiseBar.style.width = `${(avgDb / 120) * 100}%`;
 
             const threshold = parseInt(thresholdInput.value) || 70;
 
-            if (displayDb < threshold) {
-              noiseStatus.textContent = "정상 수준";
-              noiseStatus.className = "noise-status normal";
-            } else if (displayDb < threshold + 10) {
-              noiseStatus.textContent = "주의 필요";
-              noiseStatus.className = "noise-status warning";
-            } else {
-              noiseStatus.textContent = "소음 과다!";
-              noiseStatus.className = "noise-status danger";
+            // 2초 평균이 기준 초과 시 경고
+            if (avgDb >= threshold && !isWarningShowing) {
+              showNoiseWarning();
             }
 
             requestAnimationFrame(measureNoise);
@@ -1465,8 +1784,13 @@
         stopNoiseBtn.disabled = true;
         noiseLevel.textContent = "-- dB";
         noiseBar.style.width = "0%";
-        noiseStatus.textContent = "정상 수준";
-        noiseStatus.className = "noise-status normal";
+
+        // 알림 횟수 및 기록 초기화
+        noiseAlertCount = 0;
+        alertCountEl.textContent = "0";
+        noiseHistory = [];
+        noiseWarningOverlay.style.display = "none";
+        isWarningShowing = false;
       }
 
       function pauseNoiseMeasurement() {
@@ -1560,7 +1884,7 @@
 
         if (selectedChecklistItems.length > 0) {
           const checkedItems = selectedChecklistItems
-            .map(index => checklistItems[index])
+            .map((index) => checklistItems[index])
             .join(", ");
 
           if (displayText) {
@@ -1577,6 +1901,158 @@
       updateStopwatchDisplay();
       updateUI();
       initializeChecklist();
+
+      // 모바일 사이드 패널 기능
+      const hamburgerLeft = document.getElementById("hamburgerLeft");
+      const hamburgerRight = document.getElementById("hamburgerRight");
+      const leftPanel = document.getElementById("leftPanel");
+      const rightPanel = document.getElementById("rightPanel");
+      const sidePanelOverlay = document.getElementById("sidePanelOverlay");
+      const closeLeftPanel = document.getElementById("closeLeftPanel");
+      const closeRightPanel = document.getElementById("closeRightPanel");
+      const mobileNotificationButtons = document.getElementById(
+        "mobileNotificationButtons"
+      );
+      const mobilePresetButtons = document.getElementById(
+        "mobilePresetButtons"
+      );
+
+      // 왼쪽 패널에 알림 버튼들 복사
+      const originalNotificationButtons = document.querySelector(
+        ".timer-main-area .notification-buttons"
+      );
+      if (originalNotificationButtons) {
+        mobileNotificationButtons.innerHTML =
+          originalNotificationButtons.innerHTML;
+
+        // 복사된 버튼들에 이벤트 리스너 연결
+        mobileNotificationButtons
+          .querySelector("#notificationBtn")
+          ?.addEventListener("click", () => {
+            const menu =
+              mobileNotificationButtons.querySelector("#notificationMenu");
+            if (menu)
+              menu.style.display =
+                menu.style.display === "none" ? "block" : "none";
+          });
+
+        mobileNotificationButtons
+          .querySelector("#notifyEndOnly")
+          ?.addEventListener("click", () => {
+            notificationMode = "endOnly";
+            document
+              .querySelectorAll("#radioEndOnly")
+              .forEach((el) => (el.textContent = "●"));
+            document
+              .querySelectorAll("#radioAll")
+              .forEach((el) => (el.textContent = "○"));
+            document
+              .querySelectorAll("#bellIcon")
+              .forEach((el) => el.setAttribute("fill", "none"));
+            mobileNotificationButtons.querySelector(
+              "#notificationMenu"
+            ).style.display = "none";
+          });
+
+        mobileNotificationButtons
+          .querySelector("#notifyAll")
+          ?.addEventListener("click", () => {
+            notificationMode = "all";
+            document
+              .querySelectorAll("#radioEndOnly")
+              .forEach((el) => (el.textContent = "○"));
+            document
+              .querySelectorAll("#radioAll")
+              .forEach((el) => (el.textContent = "●"));
+            document
+              .querySelectorAll("#bellIcon")
+              .forEach((el) => el.setAttribute("fill", "currentColor"));
+            mobileNotificationButtons.querySelector(
+              "#notificationMenu"
+            ).style.display = "none";
+          });
+
+        mobileNotificationButtons
+          .querySelector("#noiseToggleBtn")
+          ?.addEventListener("click", () => {
+            closePanels();
+            noiseToggleBtn.click();
+          });
+
+        mobileNotificationButtons
+          .querySelector("#checklistToggleBtn")
+          ?.addEventListener("click", () => {
+            closePanels();
+            checklistToggleBtn.click();
+          });
+
+        mobileNotificationButtons
+          .querySelector("#alertBtn")
+          ?.addEventListener("click", () => {
+            alertBtn.click();
+          });
+
+        mobileNotificationButtons
+          .querySelector("#remainingTimeBtn")
+          ?.addEventListener("click", () => {
+            remainingTimeBtn.click();
+          });
+      }
+
+      // 오른쪽 패널에 프리셋 버튼들 복사
+      const originalPresetButtons = document.querySelector(
+        ".timer-main-area .preset-buttons"
+      );
+      if (originalPresetButtons) {
+        mobilePresetButtons.innerHTML = originalPresetButtons.innerHTML;
+
+        // 복사된 프리셋 버튼들에 이벤트 리스너 연결
+        mobilePresetButtons.querySelectorAll(".btn-preset").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const minutes = parseInt(btn.dataset.minutes);
+            minutesInput.value = String(minutes).padStart(2, "0");
+            secondsInput.value = "00";
+            timerSeconds = minutes * 60;
+            initialTimerSeconds = timerSeconds;
+            updateTimerDisplay();
+            closePanels();
+          });
+        });
+      }
+
+      function closePanels() {
+        leftPanel.classList.remove("open");
+        rightPanel.classList.remove("open");
+        sidePanelOverlay.classList.remove("open");
+      }
+
+      hamburgerLeft.addEventListener("click", () => {
+        leftPanel.classList.add("open");
+        sidePanelOverlay.classList.add("open");
+      });
+
+      hamburgerRight.addEventListener("click", () => {
+        rightPanel.classList.add("open");
+        sidePanelOverlay.classList.add("open");
+      });
+
+      closeLeftPanel.addEventListener("click", closePanels);
+      closeRightPanel.addEventListener("click", closePanels);
+      sidePanelOverlay.addEventListener("click", closePanels);
+
+      // 중앙 이동 버튼
+      const centerBtn = document.getElementById("centerBtn");
+      const timerCircleContainer = document.querySelector(
+        ".timer-main-area .timer-circle-container"
+      );
+
+      centerBtn.addEventListener("click", () => {
+        timerCircleContainer.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center",
+        });
+      });
     </script>
   </body>
 </html>
