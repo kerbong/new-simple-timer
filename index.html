@@ -420,6 +420,44 @@
         color: #333;
       }
 
+      .timer-adjust-btns {
+        position: absolute;
+        top: 25%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: clamp(0.5rem, 3vw, 2rem);
+        align-items: center;
+        z-index: 2;
+      }
+
+      .timer-adjust-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: clamp(1.2rem, 3.5vw, 2.2rem);
+        font-weight: bold;
+        color: #f08080;
+        padding: 0.2em 0.4em;
+        line-height: 1;
+        opacity: 0.7;
+        transition: opacity 0.15s, transform 0.1s;
+        user-select: none;
+      }
+
+      .timer-adjust-btn:hover {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+
+      .timer-adjust-btn:active {
+        transform: scale(0.95);
+      }
+
+      .timer-adjust-separator {
+        width: clamp(1.5rem, 4vw, 3rem);
+      }
+
       .timer-main-area .timer-display {
         font-size: clamp(5rem, 22vh, 20rem);
       }
@@ -848,6 +886,13 @@
                 style="transition: stroke-dashoffset 0.5s linear"
               />
             </svg>
+            <div class="timer-adjust-btns">
+              <button class="timer-adjust-btn" onclick="addMinute()" title="+1분">+</button>
+              <button class="timer-adjust-btn" onclick="subtractMinute()" title="-1분">−</button>
+              <div class="timer-adjust-separator"></div>
+              <button class="timer-adjust-btn" onclick="addTenSeconds()" title="+10초">+</button>
+              <button class="timer-adjust-btn" onclick="subtractTenSeconds()" title="-10초">−</button>
+            </div>
             <div class="timer-display" id="timerDisplay">05:00</div>
             <button
               class="center-btn"
@@ -889,7 +934,7 @@
               placeholder="초"
             />
           </div>
-          <div class="controls" style="margin-bottom: 0.8rem">
+          <!-- <div class="controls" style="margin-bottom: 0.8rem">
             <button class="btn btn-secondary" id="addMinuteBtn">+1분</button>
             <button class="btn btn-secondary" id="subtractMinuteBtn">
               -1분
@@ -900,7 +945,7 @@
             <button class="btn btn-secondary" id="subtractTenSecondsBtn">
               -10초
             </button>
-          </div>
+          </div> -->
           <div class="controls">
             <button class="btn btn-primary" id="startBtn">시작</button>
             <button class="btn btn-secondary" id="pauseBtn" disabled>
@@ -1259,10 +1304,32 @@
         oscillator.stop(context.currentTime + duration);
       }
 
+      let cachedKoreanVoice = null;
+
+      function findKoreanVoice() {
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = ["Google 한국의", "Microsoft Heami", "Microsoft Sunhi"];
+        for (const name of preferred) {
+          const v = voices.find(v => v.name.includes(name));
+          if (v) return v;
+        }
+        return voices.find(v => v.lang === "ko-KR") || null;
+      }
+
+      // 음성 목록이 로드되면 미리 캐싱
+      window.speechSynthesis.onvoiceschanged = () => {
+        cachedKoreanVoice = findKoreanVoice();
+      };
+      // 이미 로드된 경우를 위해 즉시도 시도
+      cachedKoreanVoice = findKoreanVoice();
+
       function speakText(text) {
+        window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "ko-KR";
         utterance.rate = 1.0;
+        const voice = cachedKoreanVoice || findKoreanVoice();
+        if (voice) utterance.voice = voice;
         window.speechSynthesis.speak(utterance);
       }
 
@@ -1393,18 +1460,10 @@
       startBtn.addEventListener("click", startTimer);
       pauseBtn.addEventListener("click", pauseTimer);
       resetBtn.addEventListener("click", resetTimer);
-      document
-        .getElementById("addMinuteBtn")
-        .addEventListener("click", addMinute);
-      document
-        .getElementById("subtractMinuteBtn")
-        .addEventListener("click", subtractMinute);
-      document
-        .getElementById("addTenSecondsBtn")
-        .addEventListener("click", addTenSeconds);
-      document
-        .getElementById("subtractTenSecondsBtn")
-        .addEventListener("click", subtractTenSeconds);
+      // document.getElementById("addMinuteBtn").addEventListener("click", addMinute);
+      // document.getElementById("subtractMinuteBtn").addEventListener("click", subtractMinute);
+      // document.getElementById("addTenSecondsBtn").addEventListener("click", addTenSeconds);
+      // document.getElementById("subtractTenSecondsBtn").addEventListener("click", subtractTenSeconds);
 
       document.querySelectorAll(".btn-preset").forEach((btn) => {
         btn.addEventListener("click", () => {
